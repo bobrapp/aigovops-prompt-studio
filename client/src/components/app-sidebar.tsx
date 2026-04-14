@@ -4,7 +4,7 @@ import type { Prompt } from "@shared/schema";
 import {
   FileText, FlaskConical, GitBranch, Workflow, Cpu, Code2,
   Globe, Plus, Sun, Moon, Shield, CheckCircle2, AlertTriangle,
-  ChevronDown, Heart
+  ChevronDown, Heart, Sparkles, ScrollText, Lock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,16 +26,31 @@ interface AppSidebarProps {
   activeView: string;
   onSelectView: (view: string) => void;
   onNewPrompt: () => void;
+  uiMode: "advanced" | "wizard";
+  onToggleMode: () => void;
+  isAuthenticated: boolean;
 }
 
-const NAV_ITEMS = [
+const NAV_ITEMS_ADVANCED = [
   { id: "editor", label: "Prompt Editor", icon: FileText },
-  { id: "versions", label: "Version History", icon: GitBranch },
+  { id: "versions", label: "Version History", icon: GitBranch, gated: true },
   { id: "testing", label: "Input / Output", icon: FlaskConical },
   { id: "types", label: "Type Checking", icon: Shield },
   { id: "flows", label: "Flow Builder", icon: Workflow },
   { id: "model", label: "Model Preview", icon: Cpu },
   { id: "export", label: "Export / Publish", icon: Code2 },
+  { id: "audit", label: "Audit Log", icon: ScrollText, gated: true },
+] as const;
+
+const NAV_ITEMS_WIZARD = [
+  { id: "wizard", label: "Prompt Wizard", icon: Sparkles },
+  { id: "versions", label: "Version History", icon: GitBranch, gated: true },
+  { id: "testing", label: "Input / Output", icon: FlaskConical },
+  { id: "types", label: "Type Checking", icon: Shield },
+  { id: "flows", label: "Flow Builder", icon: Workflow },
+  { id: "model", label: "Model Preview", icon: Cpu },
+  { id: "export", label: "Export / Publish", icon: Code2 },
+  { id: "audit", label: "Audit Log", icon: ScrollText, gated: true },
 ] as const;
 
 function StatusIcon({ status }: { status: string }) {
@@ -46,9 +61,11 @@ function StatusIcon({ status }: { status: string }) {
 
 export function AppSidebar({
   prompts, activePromptId, onSelectPrompt, activeView, onSelectView, onNewPrompt,
+  uiMode, onToggleMode, isAuthenticated,
 }: AppSidebarProps) {
   const { theme, toggleTheme } = useTheme();
   const [promptsOpen, setPromptsOpen] = useState(true);
+  const navItems = uiMode === "wizard" ? NAV_ITEMS_WIZARD : NAV_ITEMS_ADVANCED;
 
   return (
     <aside
@@ -68,6 +85,29 @@ export function AppSidebar({
         </div>
       </div>
 
+      {/* Mode toggle */}
+      <div className="px-3 py-2 border-b border-sidebar-border">
+        <button
+          onClick={onToggleMode}
+          className="w-full flex items-center justify-between px-2.5 py-2 rounded-md bg-muted/50 hover:bg-muted transition-colors"
+          data-testid="btn-mode-toggle"
+        >
+          <div className="flex items-center gap-2">
+            {uiMode === "wizard" ? (
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            ) : (
+              <Code2 className="w-3.5 h-3.5 text-primary" />
+            )}
+            <span className="text-[12px] font-medium">
+              {uiMode === "wizard" ? "Wizard Mode" : "Advanced Mode"}
+            </span>
+          </div>
+          <Badge variant="outline" className="text-[9px] px-1.5">
+            Switch
+          </Badge>
+        </button>
+      </div>
+
       <ScrollArea className="flex-1 custom-scrollbar">
         {/* Navigation */}
         <div className="px-2 py-2">
@@ -75,21 +115,27 @@ export function AppSidebar({
             Workspace
           </p>
           <nav className="space-y-0.5">
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                data-testid={`nav-${item.id}`}
-                onClick={() => onSelectView(item.id)}
-                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 text-sm rounded-md transition-colors ${
-                  activeView === item.id
-                    ? "bg-primary/10 text-primary font-medium"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                }`}
-              >
-                <item.icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </button>
-            ))}
+            {navItems.map((item) => {
+              const isGated = "gated" in item && item.gated && !isAuthenticated;
+              return (
+                <button
+                  key={item.id}
+                  data-testid={`nav-${item.id}`}
+                  onClick={() => onSelectView(item.id)}
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 text-sm rounded-md transition-colors ${
+                    activeView === item.id
+                      ? "bg-primary/10 text-primary font-medium"
+                      : isGated
+                        ? "text-sidebar-foreground/40 hover:bg-sidebar-accent/50"
+                        : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                  }`}
+                >
+                  <item.icon className="w-4 h-4 shrink-0" />
+                  <span className="truncate flex-1">{item.label}</span>
+                  {isGated && <Lock className="w-3 h-3 text-muted-foreground/50" />}
+                </button>
+              );
+            })}
           </nav>
         </div>
 
