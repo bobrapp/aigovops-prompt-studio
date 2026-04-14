@@ -65,8 +65,25 @@ export function FlowBuilder({ flows, prompts, onUpdateFlow }: FlowBuilderProps) 
   const [activeFlowId, setActiveFlowId] = useState(flows[0]?.id || 0);
   const activeFlow = flows.find((f) => f.id === activeFlowId);
 
-  const nodes: FlowNode[] = activeFlow ? JSON.parse(activeFlow.nodes) : [];
-  const edges: FlowEdge[] = activeFlow ? JSON.parse(activeFlow.edges) : [];
+  const nodes: FlowNode[] = (() => {
+    if (!activeFlow) return [];
+    try {
+      const parsed = JSON.parse(activeFlow.nodes);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  })();
+
+  const edges: FlowEdge[] = (() => {
+    if (!activeFlow) return [];
+    try {
+      const parsed = JSON.parse(activeFlow.edges);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  })();
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState<string | null>(null);

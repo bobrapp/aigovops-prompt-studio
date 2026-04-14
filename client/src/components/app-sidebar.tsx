@@ -4,7 +4,7 @@ import type { Prompt } from "@shared/schema";
 import {
   FileText, FlaskConical, GitBranch, Workflow, Cpu, Code2,
   Globe, Plus, Sun, Moon, Shield, CheckCircle2, AlertTriangle,
-  ChevronDown
+  ChevronDown, Heart
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { useState } from "react";
+import { Link } from "wouter";
 
 interface AppSidebarProps {
   prompts: Prompt[];
@@ -35,16 +36,7 @@ const NAV_ITEMS = [
   { id: "flows", label: "Flow Builder", icon: Workflow },
   { id: "model", label: "Model Preview", icon: Cpu },
   { id: "export", label: "Export / Publish", icon: Code2 },
-];
-
-function statusColor(status: string) {
-  switch (status) {
-    case "published": return "text-emerald-500";
-    case "draft": return "text-amber-500";
-    case "archived": return "text-muted-foreground";
-    default: return "text-muted-foreground";
-  }
-}
+] as const;
 
 function StatusIcon({ status }: { status: string }) {
   if (status === "published") return <CheckCircle2 className="w-3 h-3 text-emerald-500" />;
@@ -144,27 +136,39 @@ export function AppSidebar({
       </ScrollArea>
 
       {/* Footer controls */}
-      <div className="px-3 py-2.5 border-t border-sidebar-border flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot" />
-          <span className="text-[11px] text-muted-foreground">Studio Active</span>
+      <div className="px-3 py-2 border-t border-sidebar-border">
+        <Link href="/donate" data-testid="link-donate">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full justify-start gap-2 text-[13px] text-muted-foreground hover:text-primary mb-1"
+          >
+            <Heart className="w-3.5 h-3.5" />
+            Support AiGovOps
+          </Button>
+        </Link>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-dot" />
+            <span className="text-[11px] text-muted-foreground">Studio Active</span>
+          </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7"
+                onClick={toggleTheme}
+                data-testid="btn-theme-toggle"
+              >
+                {theme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">
+              Switch to {theme === "dark" ? "light" : "dark"} mode
+            </TooltipContent>
+          </Tooltip>
         </div>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={toggleTheme}
-              data-testid="btn-theme-toggle"
-            >
-              {theme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="top">
-            Switch to {theme === "dark" ? "light" : "dark"} mode
-          </TooltipContent>
-        </Tooltip>
       </div>
     </aside>
   );

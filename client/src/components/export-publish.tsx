@@ -109,6 +109,15 @@ function generateCurlCommand(prompt: Prompt): string {
   }'`;
 }
 
+function safeJsonParse(str: string, fallback: Record<string, unknown> = {}): Record<string, unknown> {
+  try {
+    const parsed = JSON.parse(str);
+    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 function generateApiSpec(prompt: Prompt): string {
   return JSON.stringify(
     {
@@ -125,7 +134,7 @@ function generateApiSpec(prompt: Prompt): string {
             requestBody: {
               content: {
                 "application/json": {
-                  schema: JSON.parse(prompt.inputSchema || "{}"),
+                  schema: safeJsonParse(prompt.inputSchema || "{}"),
                 },
               },
             },
@@ -134,7 +143,7 @@ function generateApiSpec(prompt: Prompt): string {
                 description: "Successful execution",
                 content: {
                   "application/json": {
-                    schema: JSON.parse(prompt.outputSchema || "{}"),
+                    schema: safeJsonParse(prompt.outputSchema || "{}"),
                   },
                 },
               },
